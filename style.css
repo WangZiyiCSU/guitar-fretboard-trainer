@@ -1,0 +1,435 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+#app {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #2c3e50;
+    font-size: 2.5em;
+}
+
+/* 面板通用样式 */
+.panel {
+    display: none;
+    animation: fadeIn 0.3s ease-in;
+}
+
+.panel.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h2 {
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 1.8em;
+}
+
+/* 模式选择 */
+.mode-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.mode-btn {
+    padding: 20px;
+    border: 2px solid #667eea;
+    border-radius: 10px;
+    background: white;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: left;
+}
+
+.mode-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.mode-btn h3 {
+    margin-bottom: 5px;
+    font-size: 1.3em;
+}
+
+.mode-btn p {
+    color: #666;
+    font-size: 0.9em;
+}
+
+.mode-btn:hover p {
+    color: white;
+}
+
+/* 设置面板 */
+.setting-group {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.setting-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #333;
+}
+
+.string-selector, .triad-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.string-selector label, .triad-types label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.string-selector input, .triad-types input {
+    margin-right: 5px;
+}
+
+.fret-range {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fret-range input {
+    width: 80px;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1em;
+}
+
+select {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1em;
+    cursor: pointer;
+}
+
+.settings-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* 按钮样式 */
+.primary-btn, button {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.primary-btn {
+    background: #667eea;
+    color: white;
+}
+
+.primary-btn:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+button {
+    background: #6c757d;
+    color: white;
+}
+
+button:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+/* 练习区域 */
+#question-display {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+}
+
+#question-text {
+    color: #667eea;
+    font-size: 1.8em;
+}
+
+/* 指板画布 */
+#fretboard-canvas {
+    display: block;
+    margin: 20px auto;
+    border: 3px solid #333;
+    border-radius: 10px;
+    background: #f4e4c1;
+    cursor: crosshair;
+}
+
+/* 音名选择按钮 */
+.note-selector {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.note-btn {
+    padding: 15px 25px;
+    border: 2px solid #667eea;
+    border-radius: 8px;
+    background: white;
+    color: #333;
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    min-width: 80px;
+}
+
+.note-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: scale(1.05);
+}
+
+.note-btn.selected {
+    background: #667eea;
+    color: white;
+}
+
+/* 答案反馈 */
+#feedback {
+    text-align: center;
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 10px;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+#feedback.correct {
+    background: #d4edda;
+    border: 2px solid #28a745;
+    color: #155724;
+}
+
+#feedback.wrong {
+    background: #f8d7da;
+    border: 2px solid #dc3545;
+    color: #721c24;
+}
+
+#feedback-text {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+#correct-answer {
+    font-size: 1.2em;
+}
+
+/* 练习控制按钮 */
+.practice-controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+/* 统计信息 */
+#stats {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+#stats span {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: #333;
+}
+
+#stats span span {
+    color: #667eea;
+    font-size: 1.3em;
+}
+
+/* 响应式设计 - 平板 */
+@media (max-width: 768px) {
+    #app {
+        padding: 15px;
+        margin: 10px;
+    }
+    
+    header h1 {
+        font-size: 1.8em;
+    }
+    
+    .mode-btn {
+        padding: 15px;
+    }
+    
+    .mode-btn h3 {
+        font-size: 1.1em;
+    }
+    
+    #fretboard-canvas {
+        width: 100%;
+        height: auto;
+        max-width: 100%;
+    }
+    
+    .note-btn {
+        padding: 12px 20px;
+        font-size: 1.1em;
+        min-width: 70px;
+    }
+    
+    .settings-buttons, .practice-controls {
+        flex-direction: column;
+    }
+    
+    button, .primary-btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .setting-group {
+        padding: 10px;
+    }
+    
+    .string-selector, .triad-types {
+        flex-direction: column;
+    }
+}
+
+/* 响应式设计 - 手机 */
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+    
+    #app {
+        padding: 10px;
+        margin: 5px;
+        border-radius: 10px;
+    }
+    
+    header h1 {
+        font-size: 1.4em;
+    }
+    
+    h2 {
+        font-size: 1.3em;
+    }
+    
+    .mode-btn {
+        padding: 12px;
+    }
+    
+    .mode-btn h3 {
+        font-size: 1em;
+    }
+    
+    .mode-btn p {
+        font-size: 0.8em;
+    }
+    
+    #fretboard-canvas {
+        width: 100%;
+        height: auto;
+        border-width: 2px;
+    }
+    
+    .note-btn {
+        padding: 10px 15px;
+        font-size: 1em;
+        min-width: 60px;
+        margin: 3px;
+    }
+    
+    .note-selector {
+        gap: 5px;
+    }
+    
+    #question-text {
+        font-size: 1.3em;
+    }
+    
+    .feedback {
+        padding: 15px;
+        font-size: 0.9em;
+    }
+    
+    #stats {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+    
+    .setting-group label {
+        font-size: 0.9em;
+    }
+    
+    input[type="number"], select {
+        padding: 6px;
+        font-size: 0.9em;
+    }
+    
+    .fret-range {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

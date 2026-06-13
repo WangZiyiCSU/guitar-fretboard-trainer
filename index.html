@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#667eea">
+    <title>吉他指板记忆学习软件</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 标题 -->
+        <header>
+            <h1>🎸 吉他指板记忆学习软件</h1>
+        </header>
+
+        <!-- 模式选择 -->
+        <div id="mode-selection" class="panel">
+            <h2>选择练习模式</h2>
+            <div class="mode-buttons">
+                <button class="mode-btn" data-mode="position-to-note">
+                    <h3>模式1: 指板位置 → 音名</h3>
+                    <p>显示指板位置，选择对应音名</p>
+                </button>
+                <button class="mode-btn" data-mode="note-to-position">
+                    <h3>模式2: 音名 → 指板位置</h3>
+                    <p>显示音名，在指板上选择位置</p>
+                </button>
+                <button class="mode-btn" data-mode="triad-practice">
+                    <h3>模式3: 三和弦练习</h3>
+                    <p>显示和弦，在指板上选择和弦位置</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- 设置面板 -->
+        <div id="settings-panel" class="panel" style="display: none;">
+            <h2>练习设置</h2>
+            
+            <!-- 弦选择 -->
+            <div class="setting-group">
+                <label>选择弦：</label>
+                <div class="string-selector">
+                    <label><input type="checkbox" value="1" checked> 1弦</label>
+                    <label><input type="checkbox" value="2" checked> 2弦</label>
+                    <label><input type="checkbox" value="3" checked> 3弦</label>
+                    <label><input type="checkbox" value="4"> 4弦</label>
+                    <label><input type="checkbox" value="5"> 5弦</label>
+                    <label><input type="checkbox" value="6"> 6弦</label>
+                </div>
+            </div>
+
+            <!-- 品范围 -->
+            <div class="setting-group">
+                <label>品范围：</label>
+                <div class="fret-range">
+                    <input type="number" id="fret-min" value="0" min="0" max="24">
+                    <span>至</span>
+                    <input type="number" id="fret-max" value="12" min="0" max="24">
+                </div>
+            </div>
+
+            <!-- 变化音选项 -->
+            <div class="setting-group">
+                <label>
+                    <input type="checkbox" id="include-accidentals" checked>
+                    包含变化音（#）
+                </label>
+            </div>
+
+            <!-- 模式3专用设置 -->
+            <div id="triad-settings" class="setting-group" style="display: none;">
+                <label>选择和弦类型：</label>
+                <div class="triad-types">
+                    <label><input type="checkbox" value="major" checked> 大三和弦</label>
+                    <label><input type="checkbox" value="minor" checked> 小三和弦</label>
+                    <label><input type="checkbox" value="diminished"> 减三和弦</label>
+                </div>
+                <label>选择调：</label>
+                <select id="key-select">
+                    <option value="C">C调</option>
+                    <option value="G">G调</option>
+                    <option value="D">D调</option>
+                    <option value="A">A调</option>
+                    <option value="E">E调</option>
+                    <option value="F">F调</option>
+                </select>
+            </div>
+
+            <!-- 自动切换 -->
+            <div class="setting-group">
+                <label>
+                    <input type="checkbox" id="auto-next" checked>
+                    自动切换下一题
+                </label>
+                <div id="auto-delay-group" style="display: none;">
+                    <label>延时（秒）：</label>
+                    <input type="number" id="auto-delay" value="3" min="1" max="10">
+                </div>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="settings-buttons">
+                <button id="start-btn" class="primary-btn">开始练习</button>
+                <button id="back-btn">返回模式选择</button>
+            </div>
+        </div>
+
+        <!-- 练习区域 -->
+        <div id="practice-area" class="panel" style="display: none;">
+            <!-- 题目显示 -->
+            <div id="question-display">
+                <h2 id="question-text"></h2>
+            </div>
+
+            <!-- 指板画布 -->
+            <canvas id="fretboard-canvas" width="900" height="300"></canvas>
+
+            <!-- 音名选择按钮（模式1） -->
+            <div id="note-buttons" class="note-selector" style="display: none;"></div>
+
+            <!-- 答案反馈 -->
+            <div id="feedback" style="display: none;">
+                <p id="feedback-text"></p>
+                <p id="correct-answer"></p>
+            </div>
+
+            <!-- 控制按钮 -->
+            <div class="practice-controls">
+                <button id="check-btn" class="primary-btn">检查答案</button>
+                <button id="next-btn">下一题</button>
+                <button id="restart-btn">重新设置</button>
+            </div>
+
+            <!-- 统计信息 -->
+            <div id="stats">
+                <span>正确：<span id="correct-count">0</span></span>
+                <span>错误：<span id="wrong-count">0</span></span>
+                <span>正确率：<span id="accuracy">0%</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本加载 -->
+    <script src="chords.js"></script>
+    <script src="fretboard.js"></script>
+    <script src="quiz.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
