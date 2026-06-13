@@ -1,27 +1,62 @@
 // 音名计算和题库逻辑模块
+// 参考：用户提供的音名表（标准调弦 E-A-D-G-B-E）
+// 第6弦（低音E弦）：0:E 1:F 2:F#/Gb 3:G 4:G#/Ab 5:A ...
+// 第1弦（高音E弦）：0:E 1:F 2:F#/Gb 3:G 4:G#/Ab 5:A ...
 const GuitarQuiz = (() => {
-    // 吉他标准调弦（从6弦到1弦）
+    // 吉他标准调弦：索引0=第6弦(低E)，索引5=第1弦(高E)
     const GUITAR_TUNING = ['E', 'A', 'D', 'G', 'B', 'E'];
     
-    // 音名映射
+    // 音名映射（半音阶，共12个）
     const NOTE_NAMES = {
         natural: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
         withAccidentals: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
     };
     
-    // 计算指板位置对应的音名
-    function getNoteAtPosition(string, fret, includeAccidentals = true) {
-        // string: 1-6弦（1是最细的高E弦，6是最粗的低E弦）
-        // fret: 0-24品
-        const openNote = GUITAR_TUNING[6 - string]; // 转换为数组索引
+    // 题目历史记录（避免重复出题）
+    const questionHistory = {
+        mode1: [], // 模式1的历史：{string, fret}
+        mode2: [], // 模式2的历史：{note}
+        maxHistory: 10 // 记录最近10题
+    };
+    
+    // 计算指板位置对应的音名（始终返回完整音名，含变化音）
+    // string: 1-6弦（1是最细的高E弦，6是最粗的低E弦）
+    // fret: 0-24品
+    function getNoteAtPosition(string, fret) {
+        const openNote = GUITAR_TUNING[6 - string];
         const openNoteIndex = NOTE_NAMES.withAccidentals.indexOf(openNote);
         const noteIndex = (openNoteIndex + fret) % 12;
-        
-        if (includeAccidentals) {
-            return NOTE_NAMES.withAccidentals[noteIndex];
-        } else {
-            // 如果不包含变化音，返回自然音名
-            return NOTE_NAMES.natural[noteIndex % 7];
+        return NOTE_NAMES.withAccidentals[noteIndex];
+    }
+    
+    // 检查音名是否为自然音（不含#或b）
+    function isNaturalNote(note) {
+        return !note.includes('#') && !note.includes('b');
+    }
+    
+    // 检查题目是否在最近历史中（模式1）
+    function isRecentMode1(string, fret) {
+        return questionHistory.mode1.some(q => q.string === string && q.fret === fret);
+    }
+    
+    // 检查题目是否在最近历史中（模式2）
+    function isRecentMode2(note) {
+        return questionHistory.mode2.some(q => q.note === note);
+    }
+    
+    // 添加题目到历史（模式1）
+    function addToHistoryMode1(string, fret) {
+        questionHistory.mode1.push({ string, fret });
+        if (questionHistory.mode1.length > questionHistory.maxHistory) {
+            questionHistory.mode1.shift(); // 移除最旧的记录
+        }
+    }
+    
+    // 添加题目到历史（模式2）
+    function addToHistoryMode2(note) {
+        questionHistory.mode2.push({ note });
+        if (questionHistory.mode2.length > questionHistory.maxHistory) {
+            questionHistory.mode2.shift(); // 移除最旧的记录
         }
     }
     
@@ -35,16 +70,16 @@ const GuitarQuiz = (() => {
         
         strings.forEach(string => {
             for (let fret = minFret; fret <= maxFret; fret++) {
-                const noteAtPos = getNoteAtPosition(string, fret, true);
-                // 检查是否匹配（考虑变化音）
+                const noteAtPos = getNoteAtPosition(string, fret);
+                
                 if (includeAccidentals) {
+                    // 包含变化音：精确匹配
                     if (noteAtPos === note) {
                         positions.push({ string, fret });
                     }
                 } else {
-                    // 如果不包含变化音，只匹配自然音
-                    const naturalNote = NOTE_NAMES.natural[NOTE_NAMES.withAccidentals.indexOf(noteAtPos) % 7];
-                    if (naturalNote === note) {
+                    // 不包含变化音：只匹配自然音位置
+                    if (isNaturalNote(noteAtPos) && noteAtPos === note) {
                         positions.push({ string, fret });
                     }
                 }
@@ -61,12 +96,59 @@ const GuitarQuiz = (() => {
         const maxFret = settings.maxFret || 12;
         const includeAccidentals = settings.includeAccidentals !== false;
         
-        // 随机选择弦和品
-        const string = strings[Math.floor(Math.random() * strings.length)];
-        const fret = minFret + Math.floor(Math.random() * (maxFret - minFret + 1));
+        let string, fret;
+        let attempts = 0;
+        const maxAttempts = 50; // 最多尝试50次以避免无限循环
+        
+        if (includeAccidentals) {
+            // 包含变化音：从所有可能的位置中随机选择，避免最近题目
+            do {
+                string = strings[Math.floor(Math.random() * strings.length)];
+                fret = minFret + Math.floor(Math.random() * (maxFret - minFret + 1));
+                attempts++;
+            } while (isRecentMode1(string, fret) && attempts < maxAttempts);
+        } else {
+            // 不包含变化音：从自然音位置中随机选择，避免最近题目
+            const naturalPositions = [];
+            strings.forEach(s => {
+                for (let f = minFret; f <= maxFret; f++) {
+                    const note = getNoteAtPosition(s, f);
+                    if (isNaturalNote(note)) {
+                        naturalPositions.push({ string: s, fret: f });
+                    }
+                }
+            });
+            
+            if (naturalPositions.length === 0) {
+                // 如果没有自然音位置，默认选一个
+                string = strings[0];
+                fret = minFret;
+            } else {
+                // 过滤掉最近出过的题目
+                const availablePositions = naturalPositions.filter(
+                    pos => !isRecentMode1(pos.string, pos.fret)
+                );
+                
+                if (availablePositions.length > 0) {
+                    // 从可用位置中随机选择
+                    const selected = availablePositions[Math.floor(Math.random() * availablePositions.length)];
+                    string = selected.string;
+                    fret = selected.fret;
+                } else {
+                    // 如果所有位置都在历史中，清空历史重新选择
+                    questionHistory.mode1 = [];
+                    const selected = naturalPositions[Math.floor(Math.random() * naturalPositions.length)];
+                    string = selected.string;
+                    fret = selected.fret;
+                }
+            }
+        }
+        
+        // 添加到历史
+        addToHistoryMode1(string, fret);
         
         // 计算正确答案
-        const correctAnswer = getNoteAtPosition(string, fret, includeAccidentals);
+        const correctAnswer = getNoteAtPosition(string, fret);
         
         return {
             type: 'position-to-note',
@@ -81,9 +163,19 @@ const GuitarQuiz = (() => {
     function generateNoteToPositionQuestion(settings) {
         const includeAccidentals = settings.includeAccidentals !== false;
         
-        // 随机选择音名
+        // 选择音名，避免最近题目
         const notePool = includeAccidentals ? NOTE_NAMES.withAccidentals : NOTE_NAMES.natural;
-        const note = notePool[Math.floor(Math.random() * notePool.length)];
+        let note;
+        let attempts = 0;
+        const maxAttempts = 50;
+        
+        do {
+            note = notePool[Math.floor(Math.random() * notePool.length)];
+            attempts++;
+        } while (isRecentMode2(note) && attempts < maxAttempts);
+        
+        // 添加到历史
+        addToHistoryMode2(note);
         
         // 查找所有位置
         const correctPositions = findPositionsByNote(note, settings);
@@ -154,6 +246,12 @@ const GuitarQuiz = (() => {
         return includeAccidentals ? NOTE_NAMES.withAccidentals : NOTE_NAMES.natural;
     }
     
+    // 清空题目历史（开始新练习时调用）
+    function clearQuestionHistory() {
+        questionHistory.mode1 = [];
+        questionHistory.mode2 = [];
+    }
+    
     // 公开API
     return {
         getNoteAtPosition,
@@ -163,6 +261,7 @@ const GuitarQuiz = (() => {
         checkPositionToNoteAnswer,
         checkNoteToPositionAnswer,
         getAvailableNotes,
+        clearQuestionHistory,
         NOTE_NAMES,
         GUITAR_TUNING
     };
